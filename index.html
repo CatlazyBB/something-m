@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Card — Classy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f2ede8;
+      font-family: 'Jost', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── Linen texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(160,140,120,0.04) 2px, rgba(160,140,120,0.04) 4px),
+        repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(160,140,120,0.04) 2px, rgba(160,140,120,0.04) 4px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Soft vignette ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(170,150,130,0.25) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Scene ── */
+    .scene {
+      perspective: 1600px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      width: 720px;
+      height: 460px;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    /* ── Right page (inside) — always behind ── */
+    .page-inside {
+      position: absolute;
+      right: 0;
+      width: 50%;
+      height: 100%;
+      background: #faf7f3;
+      border-radius: 0 4px 4px 0;
+      border: 1px solid #ddd5c8;
+      border-left: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 40px 44px;
+      overflow: hidden;
+    }
+
+    /* Watermark monogram */
+    .page-inside::before {
+      content: 'HB';
+      position: absolute;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 220px;
+      font-weight: 300;
+      color: rgba(180,160,140,0.07);
+      pointer-events: none;
+      user-select: none;
+      line-height: 1;
+    }
+
+    .inside-rule {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, #b8a898, transparent);
+    }
+
+    .inside-label {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 9px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #b8a898;
+    }
+
+    .inside-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 17px;
+      color: #4a3f35;
+      text-align: center;
+      line-height: 2;
+      font-weight: 300;
+    }
+
+    .inside-ornament {
+      font-size: 20px;
+      color: #c8b090;
+      letter-spacing: 8px;
+    }
+
+    .inside-wish {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: #3a2f25;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .inside-sub {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: #b8a898;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* ── Left page (back of cover) ── */
+    .page-left {
+      position: absolute;
+      left: 0;
+      width: 50%;
+      height: 100%;
+      background: #faf7f3;
+      border-radius: 4px 0 0 4px;
+      border: 1px solid #ddd5c8;
+      border-right: none;
+    }
+
+    /* ── Cover (flips open) ── */
+    .cover {
+      position: absolute;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      transition: transform 1.8s cubic-bezier(0.77, 0, 0.175, 1);
+      z-index: 3;
+      cursor: pointer;
+    }
+
+    .cover.open {
+      transform: rotateY(-165deg);
+    }
+
+    .cover-front, .cover-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+    }
+
+    /* ── Cover Front ── */
+    .cover-front {
+      background: #1c1612;
+      border-radius: 0 4px 4px 0;
+      border: 1px solid #3a3028;
+      border-left: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    /* Embossed border frame */
+    .cover-front::before {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(200,176,144,0.25);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cover-front::after {
+      content: '';
+      position: absolute;
+      inset: 20px;
+      border: 1px solid rgba(200,176,144,0.1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Subtle gold shimmer at top */
+    .cover-shimmer {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent 10%, #c8b090 50%, transparent 90%);
+    }
+
+    .cover-eyebrow {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 8px;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: rgba(200,176,144,0.5);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Monogram circle */
+    .monogram {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 1px solid rgba(200,176,144,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .monogram::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px solid rgba(200,176,144,0.15);
+    }
+
+    .monogram span {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 300;
+      color: #c8b090;
+      line-height: 1;
+    }
+
+    .cover-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px;
+      font-weight: 300;
+      color: #f0e8dc;
+      text-align: center;
+      line-height: 1.25;
+      position: relative;
+      z-index: 2;
+      letter-spacing: 1px;
+    }
+
+    .cover-title em {
+      display: block;
+      font-style: italic;
+      color: #c8b090;
+      font-size: 38px;
+      font-weight: 300;
+    }
+
+    .cover-divider {
+      width: 40px;
+      height: 1px;
+      background: rgba(200,176,144,0.4);
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-hint {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 8px;
+      letter-spacing: 5px;
+      color: rgba(200,176,144,0.3);
+      text-transform: uppercase;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Cover back (inner face) */
+    .cover-back {
+      transform: rotateY(180deg);
+      background: #f5f0ea;
+      border-radius: 0 4px 4px 0;
+    }
+
+    /* ── Spine between pages ── */
+    .spine {
+      position: absolute;
+      left: calc(50% - 2px);
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to right, #c8b090, #e8d8c0, #c8b090);
+      z-index: 4;
+      border-radius: 1px;
+    }
+
+    /* ── Shadow beneath card ── */
+    .card-shadow {
+      position: absolute;
+      bottom: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 28px;
+      background: radial-gradient(ellipse at center, rgba(80,60,40,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Wax seal decoration ── */
+    .wax-seal {
+      position: absolute;
+      top: -22px;
+      right: -22px;
+      width: 52px;
+      height: 52px;
+      background: radial-gradient(circle at 40% 35%, #c0392b, #8b1a1a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      box-shadow: 0 3px 12px rgba(139,26,26,0.4), inset 0 1px 2px rgba(255,255,255,0.15);
+      transition: opacity 0.8s;
+    }
+
+    .cover.open + .spine + .wax-seal {
+      opacity: 0;
+    }
+
+    .wax-seal::before {
+      content: '✦';
+      font-size: 18px;
+      color: rgba(255,230,220,0.9);
+    }
+
+    /* ── Button ── */
+    .btn-wrap {
+      position: absolute;
+      bottom: -64px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn {
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 9px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #9a8878;
+      padding: 10px 0;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn::before, .btn::after {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.4;
+      transition: width 0.3s;
+    }
+
+    .btn:hover {
+      color: #5a4838;
+    }
+    .btn:hover::before, .btn:hover::after {
+      width: 36px;
+    }
+
+    /* ── Petal particles (open animation) ── */
+    .petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .petal {
+      position: absolute;
+      font-size: 14px;
+      top: -20px;
+      opacity: 0;
+      animation: petalFall var(--pd, 5s) ease-in var(--pp, 0s) 1 forwards;
+    }
+
+    @keyframes petalFall {
+      0%   { opacity: 0.9; transform: translateX(0) rotate(0deg); }
+      25%  { transform: translateX(var(--dx1, 30px)) rotate(90deg); }
+      50%  { transform: translateX(var(--dx2, -20px)) rotate(200deg); }
+      75%  { transform: translateX(var(--dx3, 40px)) rotate(310deg); }
+      100% { opacity: 0; transform: translateX(var(--dx4, 10px)) translateY(110vh) rotate(450deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+
+<div class="scene">
+  <div class="card" id="card">
+    <div class="card-shadow"></div>
+
+    <!-- Left base page -->
+    <div class="page-left"></div>
+
+    <!-- Inside right page -->
+    <div class="page-inside">
+      <div class="inside-label">With Warmest Regards</div>
+      <div class="inside-rule"></div>
+      <div class="inside-quote">
+        "Another year of grace,<br/>
+        of beauty, of wisdom —<br/>
+        may it be your finest yet."
+      </div>
+      <div class="inside-ornament">· · ·</div>
+      <div class="inside-wish">Happy Birthday</div>
+      <div class="inside-rule"></div>
+      <div class="inside-sub">Celebrating you today &amp; always</div>
+    </div>
+
+    <!-- Cover (opens left) -->
+    <div class="cover" id="cover" onclick="toggle()">
+      <div class="cover-front">
+        <div class="cover-shimmer"></div>
+        <div class="cover-eyebrow">A Celebration of You</div>
+        <div class="monogram"><span>✦</span></div>
+        <div class="cover-title">
+          Happy<br/>
+          <em>Birthday</em>
+        </div>
+        <div class="cover-divider"></div>
+        <div class="cover-hint">Open</div>
+      </div>
+      <div class="cover-back"></div>
+    </div>
+
+    <!-- Spine -->
+    <div class="spine"></div>
+
+    <!-- Wax seal -->
+    <div class="wax-seal" id="seal"></div>
+  </div>
+
+  <div class="btn-wrap">
+    <button class="btn" id="btn" onclick="toggle()">Open Card</button>
+  </div>
+</div>
+
+<script>
+  let isOpen = false;
+
+  function toggle() {
+    isOpen = !isOpen;
+    const cover = document.getElementById('cover');
+    const btn   = document.getElementById('btn');
+    const seal  = document.getElementById('seal');
+
+    if (isOpen) {
+      cover.classList.add('open');
+      btn.textContent = 'Close Card';
+      seal.style.opacity = '0';
+      seal.style.transition = 'opacity 0.6s 0.4s';
+      spawnPetals();
+    } else {
+      cover.classList.remove('open');
+      btn.textContent = 'Open Card';
+      seal.style.opacity = '1';
+    }
+  }
+
+  function spawnPetals() {
+    const container = document.getElementById('petals');
+    container.innerHTML = '';
+    const symbols = ['✿','❀','✾','❁','✽'];
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      const dx = () => `${(Math.random()-0.5)*120}px`;
+      p.style.cssText = `
+        left: ${20 + Math.random()*60}%;
+        color: hsl(${20 + Math.random()*20}, ${30+Math.random()*30}%, ${65+Math.random()*15}%);
+        font-size: ${10+Math.random()*10}px;
+        --pd: ${(3+Math.random()*3).toFixed(1)}s;
+        --pp: ${(Math.random()*1.5).toFixed(2)}s;
+        --dx1: ${dx()}; --dx2: ${dx()}; --dx3: ${dx()}; --dx4: ${dx()};
+      `;
+      container.appendChild(p);
+    }
+    setTimeout(() => { container.innerHTML = ''; }, 6000);
+  }
+</script>
+</body>
+</html>
